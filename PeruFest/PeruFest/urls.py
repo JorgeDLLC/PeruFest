@@ -18,5 +18,9 @@ from django.contrib import admin
 from django.urls import path
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("", include("events.urls", namespace="events")),
+    path("accounts/", include("accounts.urls", namespace="accounts")),
+    path("venues/", include("venues.urls", namespace="venues")),
+    path("tickets/", include("tickets.urls", namespace="tickets")),
 ]

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Mis entradas{% endblock %} {% block
+content %}
+<h1>Mis órdenes</h1>
+<ul>
+  {% for o in orders %}
+  <li>
+    #{{ o.id }} — {{ o.created_at }} — {% if o.paid %}Pagado{% else
+    %}Pendiente{% endif %}
+  </li>
+  {% empty %}
+  <li>No tienes órdenes.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
