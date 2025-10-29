@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Inicio{% endblock %} {% block content
+%}
+<h1>Bienvenido a PeruFest</h1>
+<p>
+  Explora eventos de arte y cultura, compra entradas y apoya a artistas locales.
+</p>
+<a href="{% url 'events:list' %}">Ver eventos</a>
+{% endblock %}

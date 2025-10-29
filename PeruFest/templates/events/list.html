@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Eventos{% endblock %} {% block content
+%}
+<h1>Eventos</h1>
+<ul>
+  {% for e in object_list %}
+  <li>
+    {{ e.title }} — {{ e.start_date }} al {{ e.end_date }} — {{ e.venue.name }}
+  </li>
+  {% empty %}
+  <li>Sin eventos publicados.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
