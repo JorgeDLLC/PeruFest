@@ -1,3 +1,6 @@
-from django.shortcuts import render
+from django.views.generic import ListView
+from .models import Venue
 
-# Create your views here.
+class VenueListView(ListView):
+    template_name = "venues/list.html"
+    model = Venue
