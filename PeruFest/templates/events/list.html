@@ -1,13 +1,82 @@
-{% extends "base.html" %}{% block title %}Eventos{% endblock %} {% block content
-%}
-<h1>Eventos</h1>
-<ul>
-  {% for e in object_list %}
-  <li>
-    {{ e.title }} — {{ e.start_date }} al {{ e.end_date }} — {{ e.venue.name }}
-  </li>
-  {% empty %}
-  <li>Sin eventos publicados.</li>
-  {% endfor %}
-</ul>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}PeruFest · Eventos{% endblock %}
+
+{% block content %}
+
+<section class="home">
+
+  <!-- buscador superior -->
+  <div class="searchbar">
+    <form method="get" class="searchbar__form">
+      <input
+        type="text"
+        name="q"
+        placeholder="Buscar por artista, evento o lugar"
+        value="{{ request.GET.q }}"
+        class="searchbar__input"
+      />
+      <button class="searchbar__btn" aria-label="Buscar">🔍</button>
+    </form>
+  </div>
+
+  <!-- banner destacado (primer evento del listado) -->
+  {% if events %}
+    {% with featured=events.0 %}
+    <a href="{% url 'events:detail' featured.id %}" class="featured">
+      {% if featured.poster %}
+        <img src="{{ featured.poster.url }}" alt="{{ featured.title }}" class="featured__img">
+      {% else %}
+        <div class="featured__placeholder">Sin póster</div>
+      {% endif %}
+      <div class="featured__overlay">
+        <h2 class="featured__title">{{ featured.title }}</h2>
+        <p class="featured__date">
+          {{ featured.start_date|date:"d M Y" }} – {{ featured.end_date|date:"d M Y" }}
+        </p>
+      </div>
+    </a>
+    {% endwith %}
+  {% endif %}
+
+  <!-- grid de cards -->
+  <div class="events-grid">
+    {% for e in events %}
+      <article class="event-card">
+        <a href="{% url 'events:detail' e.id %}" class="event-card__link">
+          <div class="event-card__media">
+            {% if e.poster %}
+              <img src="{{ e.poster.url }}" alt="{{ e.title }}" loading="lazy">
+            {% else %}
+              <div class="event-card__placeholder">Sin póster</div>
+            {% endif %}
+          </div>
+
+          <div class="event-card__body">
+            <h3 class="event-card__title">{{ e.title }}</h3>
+            <p class="event-card__date">
+              {{ e.start_date|date:"d M Y" }} – {{ e.end_date|date:"d M Y" }}
+            </p>
+          </div>
+        </a>
+      </article>
+    {% empty %}
+      <p>No hay eventos publicados aún.</p>
+    {% endfor %}
+  </div>
+
+</section>
+<section class="top-artists">
+  <h2>Artistas populares</h2>
+  <div class="artists-row">
+    {% for a in top_artists %}
+      <a href="{% url 'accounts:artist_detail' a.id %}" class="artist-chip">
+        {% if a.photo %}
+          <img src="{{ a.photo.url }}" alt="{{ a.display_name }}">
+        {% endif %}
+        <span>{{ a.display_name }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

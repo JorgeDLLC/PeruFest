@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Datos de tarjeta · PeruFest{% endblock %}
+{% block content %}
+<section class="card-wrap">
+
+  <h2 class="pay-title">Ingresa los datos de tu tarjeta</h2>
+  <p class="muted">Método: {{ order.payment_method|upper }}</p>
+
+  <form method="post" class="card-form" novalidate>
+    {% csrf_token %}
+
+    <label>
+      Número de tarjeta
+      <input type="text" name="card_number" inputmode="numeric" maxlength="19"
+             placeholder="4444 2222 1111 0000" required>
+    </label>
+
+    <div class="row">
+      <label>
+        Vencimiento (MM/AA)
+        <input type="text" name="expiry" inputmode="numeric" maxlength="5"
+               placeholder="10/29" required>
+      </label>
+
+      <label>
+        CVV
+        <input type="password" name="cvv" inputmode="numeric" maxlength="4"
+               placeholder="123" required>
+      </label>
+    </div>
+
+    <label>
+      Nombre del titular
+      <input type="text" name="holder" placeholder="Como figura en la tarjeta" required>
+    </label>
+
+    <button class="pay-continue" type="submit">Pagar ahora</button>
+    <a href="{% url 'payments:method' order.id %}" class="link-cancel">Cancelar compra</a>
+  </form>
+
+</section>
+{% endblock %}

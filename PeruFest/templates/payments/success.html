@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Compra exitosa · PeruFest{% endblock %}
+{% block content %}
+<section class="success-wrap">
+
+  <div class="success-banner">
+    TU COMPRA SE REALIZÓ CON ÉXITO
+  </div>
+
+  <div class="success-card">
+    <h2>{{ order.user.get_full_name|default:order.user.username }}</h2>
+    <p><strong>Orden:</strong> #{{ order.id }}</p>
+    <p><strong>Ref. pago:</strong> {{ order.payment_ref }}</p>
+
+    <a class="download-btn" href="{% url 'payments:ticket_pdf' order.id %}">
+      Descargar e-ticket (PDF)
+    </a>
+
+    <h3>Resumen de compra</h3>
+    <ul class="resume">
+      {% for it in items %}
+        <li>
+          {{ it.quantity }} {{ it.ticket_type.name }}
+          <span>S/ {{ it.subtotal }}</span>
+        </li>
+      {% endfor %}
+      <li class="total">
+        Total
+        <span>S/ {{ total }}</span>
+      </li>
+    </ul>
+  </div>
+
+</section>
+{% endblock %}

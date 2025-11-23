@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ artist.display_name }} · PeruFest{% endblock %}
+
+{% block content %}
+<section class="artist-detail">
+
+  <div class="artist-detail__header">
+    {% if artist.photo %}
+      <img class="artist-detail__photo" src="{{ artist.photo.url }}" alt="{{ artist.display_name }}">
+    {% endif %}
+
+    <div>
+      <h1 class="artist-detail__name">{{ artist.display_name }}</h1>
+      {% if artist.bio %}
+        <p class="artist-detail__bio">{{ artist.bio }}</p>
+      {% endif %}
+      <p class="artist-detail__count">
+        Participaciones: {{ artist.participation_count }}
+      </p>
+    </div>
+  </div>
+
+  <h2>Redes</h2>
+  <ul class="artist-detail__links">
+    {% if artist.instagram %}<li><a href="{{ artist.instagram }}" target="_blank">Instagram</a></li>{% endif %}
+    {% if artist.facebook %}<li><a href="{{ artist.facebook }}" target="_blank">Facebook</a></li>{% endif %}
+    {% if artist.tiktok %}<li><a href="{{ artist.tiktok }}" target="_blank">TikTok</a></li>{% endif %}
+    {% if artist.youtube %}<li><a href="{{ artist.youtube }}" target="_blank">YouTube</a></li>{% endif %}
+    {% if artist.spotify %}<li><a href="{{ artist.spotify }}" target="_blank">Spotify</a></li>{% endif %}
+    {% if artist.website %}<li><a href="{{ artist.website }}" target="_blank">Web</a></li>{% endif %}
+  </ul>
+
+  {% if artist.events.all %}
+    <h2>Eventos donde participa</h2>
+    <div class="artist-detail__events">
+      {% for e in artist.events.all %}
+        <a class="artist-event-card" href="{% url 'events:detail' e.id %}">
+          {% if e.poster %}
+            <img src="{{ e.poster.url }}" alt="{{ e.title }}">
+          {% endif %}
+          <div>
+            <h3>{{ e.title }}</h3>
+            <p>{{ e.start_date }} – {{ e.end_date }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+</section>
+{% endblock %}

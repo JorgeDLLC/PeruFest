@@ -1,7 +1,7 @@
 from django.urls import path
-from .views import HomeView, EventListView
+from .views import HomeView, EventListView, EventDetailView
 app_name = "events"
 urlpatterns = [
-    path("", HomeView.as_view(), name="home"),
-    path("list/", EventListView.as_view(), name="list"),
+    path("", EventListView.as_view(), name="home"),
+    path("<int:pk>/", EventDetailView.as_view(), name="detail"),
 ]

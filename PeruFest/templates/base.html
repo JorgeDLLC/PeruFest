@@ -12,11 +12,13 @@
       <nav>
         <a href="{% url 'events:home' %}">PeruFest</a>
         <ul>
-          <li><a href="{% url 'events:list' %}">Eventos</a></li>
-          <li><a href="{% url 'venues:list' %}">Lugares</a></li>
           {% if user.is_authenticated %}
+          <a href="{% url 'accounts:become_artist' %}">Ser artista</a>
           <li><a href="{% url 'tickets:my_orders' %}">Mis entradas</a></li>
-          <li><a href="{% url 'accounts:logout' %}">Salir</a></li>
+          <li><form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn">Salir</button>
+          </form></li>
           {% else %}
           <li><a href="{% url 'accounts:login' %}">Ingresar</a></li>
           <li><a href="{% url 'accounts:register' %}">Registrarme</a></li>

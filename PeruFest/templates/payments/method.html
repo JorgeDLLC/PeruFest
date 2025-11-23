@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Pago · PeruFest{% endblock %}
+{% block content %}
+<section class="pay-wrap">
+
+  <div class="pay-summary">
+    <h3>Resumen de compra</h3>
+    <p>Orden #{{ order.id }}</p>
+  </div>
+
+  <h2 class="pay-title">Selecciona tu método de pago</h2>
+
+  <form method="post" class="pay-methods">
+    {% csrf_token %}
+    <label class="method">
+      <input type="radio" name="method" value="niubiz" checked>
+      <span>NIUBIZ / Visa</span>
+    </label>
+
+    <label class="method">
+      <input type="radio" name="method" value="mastercard">
+      <span>Mastercard</span>
+    </label>
+
+    <label class="method">
+      <input type="radio" name="method" value="amex">
+      <span>American Express</span>
+    </label>
+
+    <label class="method">
+      <input type="radio" name="method" value="diners">
+      <span>Diners Club</span>
+    </label>
+
+    <button class="pay-continue" type="submit">Continuar</button>
+  </form>
+</section>
+{% endblock %}

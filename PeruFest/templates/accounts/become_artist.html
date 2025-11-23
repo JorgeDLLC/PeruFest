@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Ser artista · PeruFest{% endblock %}
+
+{% block content %}
+<section class="artist-form-wrap">
+  <h1 class="artist-form-title">Crea tu perfil de artista</h1>
+  <p class="artist-form-sub">
+    Una vez creado, tu perfil será público y podrás ser invitado a eventos.
+  </p>
+
+  <form method="post" enctype="multipart/form-data" class="artist-form">
+    {% csrf_token %}
+
+    <label>
+      Nombre artístico
+      {{ form.display_name }}
+    </label>
+
+    <label>
+      Foto de perfil / logo
+      {{ form.photo }}
+      {% if profile.photo %}
+        <img class="artist-preview" src="{{ profile.photo.url }}" alt="preview">
+      {% endif %}
+    </label>
+
+    <label>
+      Bio / descripción
+      {{ form.bio }}
+    </label>
+
+    <h3 class="artist-form-section">Redes sociales</h3>
+    <div class="artist-grid">
+      <label>Instagram {{ form.instagram }}</label>
+      <label>Facebook {{ form.facebook }}</label>
+      <label>TikTok {{ form.tiktok }}</label>
+      <label>YouTube {{ form.youtube }}</label>
+      <label>Spotify {{ form.spotify }}</label>
+      <label>Sitio web {{ form.website }}</label>
+    </div>
+
+    <label class="artist-public">
+      {{ form.is_public }} Mostrar mi perfil públicamente
+    </label>
+
+    <button class="artist-save" type="submit">
+      Guardar perfil
+    </button>
+  </form>
+</section>
+{% endblock %}

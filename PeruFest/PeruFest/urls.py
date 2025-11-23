@@ -15,12 +15,18 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", include("events.urls", namespace="events")),
-    path("accounts/", include("accounts.urls", namespace="accounts")),
-    path("venues/", include("venues.urls", namespace="venues")),
-    path("tickets/", include("tickets.urls", namespace="tickets")),
+    path("", include("applications.events.urls", namespace="events")),
+    path("accounts/", include("applications.accounts.urls", namespace="accounts")),
+    path("venues/", include("applications.venues.urls", namespace="venues")),
+    path("tickets/", include("applications.tickets.urls", namespace="tickets")),
+    path("payments/", include("applications.payments.urls", namespace="payments")),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

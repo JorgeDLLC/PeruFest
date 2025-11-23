@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ event.title }} · PeruFest{% endblock %}
+
+{% block content %}
+<section class="event-detail">
+
+  <!-- Poster -->
+  <div class="event-hero">
+    {% if event.poster %}
+      <img src="{{ event.poster.url }}" alt="{{ event.title }}">
+    {% else %}
+      <div class="event-hero__placeholder">Sin póster</div>
+    {% endif %}
+  </div>
+
+  <!-- Info principal -->
+  <div class="event-card">
+    <div class="event-tags">
+      <span class="tag">Festival</span>
+      {% if event.venue.city %}
+        <span class="tag tag--ghost">{{ event.venue.city }}</span>
+      {% endif %}
+    </div>
+
+    <h1 class="event-title">{{ event.title }}</h1>
+    <p class="event-summary">{{ event.summary }}</p>
+
+    <h3 class="section-title">Ubicación</h3>
+    <p class="event-location">
+      {{ event.venue.name }} — {{ event.venue.address }}
+      {% if event.venue.city %}, {{ event.venue.city }}{% endif %}
+    </p>
+
+    <!-- Sesiones -->
+    <h3 class="section-title">Fecha y hora</h3>
+    <div class="sessions">
+      {% for s in sessions %}
+        <label class="session-chip">
+          <input type="radio" name="session" value="{{ s.id }}" {% if forloop.first %}checked{% endif %}>
+          <span>
+            {{ s.starts_at|date:"D d M Y" }} · {{ s.starts_at|date:"H:i" }}
+          </span>
+        </label>
+      {% empty %}
+        <p>No hay sesiones registradas.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Tickets -->
+    <h3 class="section-title">Entradas</h3>
+    <div class="tickets-box">
+      {% for t in ticket_types %}
+        <div class="ticket-row" data-price="{{ t.price }}">
+          <div class="ticket-info">
+            <p class="ticket-name">{{ t.name }}</p>
+            <p class="ticket-price">S/ {{ t.price }}</p>
+          </div>
+
+          <div class="ticket-qty">
+            <button type="button" class="qty-btn minus">−</button>
+            <input type="number" min="0" max="{{ t.stock }}" value="0" class="qty-input">
+            <button type="button" class="qty-btn plus">+</button>
+          </div>
+        </div>
+      {% empty %}
+        <p>Este evento no tiene tickets activos.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Total + comprar -->
+    <div class="buy-bar">
+      <div class="total">
+        Total: <strong id="totalPrice">S/ 0.00</strong>
+      </div>
+      <form method="post" action="{% url 'tickets:checkout' event.id %}" id="buyForm">
+        {% csrf_token %}
+        <input type="hidden" name="session_id" id="sessionInput">
+        <input type="hidden" name="items_json" id="itemsInput">
+        <button class="buy-btn" type="submit">COMPRAR</button>
+      </form>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  const ticketRows = document.querySelectorAll(".ticket-row");
+  const totalPriceEl = document.getElementById("totalPrice");
+  const itemsInput = document.getElementById("itemsInput");
+  const sessionInput = document.getElementById("sessionInput");
+  const buyForm = document.getElementById("buyForm");
+
+  function calcTotal() {
+    let total = 0;
+    const items = [];
+
+    ticketRows.forEach(row => {
+      const price = parseFloat(row.dataset.price);
+      const qtyInput = row.querySelector(".qty-input");
+      const qty = parseInt(qtyInput.value || "0");
+      total += price * qty;
+
+      if (qty > 0) {
+        items.push({
+          ticket_type_name: row.querySelector(".ticket-name").innerText,
+          price: price,
+          quantity: qty
+        });
+      }
+    });
+
+    totalPriceEl.innerText = `S/ ${total.toFixed(2)}`;
+    itemsInput.value = JSON.stringify(items);
+  }
+
+  ticketRows.forEach(row => {
+    const minus = row.querySelector(".minus");
+    const plus = row.querySelector(".plus");
+    const input = row.querySelector(".qty-input");
+
+    minus.addEventListener("click", () => {
+      input.value = Math.max(0, parseInt(input.value||0) - 1);
+      calcTotal();
+    });
+
+    plus.addEventListener("click", () => {
+      input.value = Math.min(parseInt(input.max), parseInt(input.value||0) + 1);
+      calcTotal();
+    });
+
+    input.addEventListener("change", calcTotal);
+  });
+
+  document.querySelectorAll("input[name='session']").forEach(radio => {
+    radio.addEventListener("change", () => {
+      sessionInput.value = radio.value;
+    });
+  });
+
+  // set inicial
+  sessionInput.value = document.querySelector("input[name='session']:checked")?.value || "";
+  calcTotal();
+</script>
+{% endblock %}

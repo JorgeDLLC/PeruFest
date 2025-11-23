@@ -1,14 +1,81 @@
-{% extends "base.html" %}{% block title %}Mis entradas{% endblock %} {% block
-content %}
-<h1>Mis órdenes</h1>
-<ul>
-  {% for o in orders %}
-  <li>
-    #{{ o.id }} — {{ o.created_at }} — {% if o.paid %}Pagado{% else
-    %}Pendiente{% endif %}
-  </li>
+{% extends "base.html" %}
+{% block title %}Mis entradas · PeruFest{% endblock %}
+
+{% block content %}
+<section class="orders">
+
+  <h1 class="orders__title">Mis entradas</h1>
+
+  {% for row in orders_ctx %}
+    {% with o=row.order %}
+    <article class="order-card {% if row.is_past %}order-card--past{% endif %}">
+      
+      <!-- imagen evento -->
+      <div class="order-card__media">
+        {% if o.session and o.session.event.poster %}
+          <img src="{{ o.session.event.poster.url }}" alt="{{ o.session.event.title }}">
+        {% else %}
+          <div class="order-card__placeholder">Sin póster</div>
+        {% endif %}
+      </div>
+
+      <!-- info -->
+      <div class="order-card__info">
+
+        <div class="order-card__top">
+          <h2 class="order-card__event">
+            {% if o.session %}
+              {{ o.session.event.title }}
+            {% else %}
+              Evento
+            {% endif %}
+          </h2>
+          <span class="order-card__status">
+            {% if row.is_past %}Finalizado{% else %}Activo{% endif %}
+          </span>
+        </div>
+
+        <p class="order-card__date">
+          {% if o.session %}
+            {{ o.session.starts_at|date:"D d M Y · H:i" }}
+          {% else %}
+            {{ o.created_at|date:"D d M Y · H:i" }}
+          {% endif %}
+        </p>
+
+        <ul class="order-card__items">
+          {% for it in row.items %}
+            <li>
+              {{ it.quantity }} × {{ it.ticket_type.name }}
+              <span>S/ {{ it.subtotal }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="order-card__bottom">
+          <strong>Total: S/ {{ row.total|floatformat:2 }}</strong>
+
+          {% if o.paid %}
+            <a class="order-card__pdf" href="{% url 'payments:ticket_pdf' o.id %}">
+              Descargar PDF
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- QR solo activo -->
+      {% if not row.is_past and row.qr_b64 %}
+        <div class="order-card__qr">
+          <img src="data:image/png;base64,{{ row.qr_b64 }}" alt="QR Orden {{ o.id }}">
+          <small>Orden #{{ o.id }}</small>
+        </div>
+      {% endif %}
+
+    </article>
+    {% endwith %}
   {% empty %}
-  <li>No tienes órdenes.</li>
+    <p>No tienes compras aún.</p>
   {% endfor %}
-</ul>
+
+</section>
 {% endblock %}

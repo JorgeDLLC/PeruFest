@@ -1,6 +1,6 @@
 from django.db import models
 from django.conf import settings
-from events.models import Event
+from applications.events.models import Event
 
 class Review(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

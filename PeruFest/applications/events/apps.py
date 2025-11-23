@@ -3,4 +3,8 @@ from django.apps import AppConfig
 
 class EventsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'events'
+    name = 'applications.events'
+    label = 'events'
+    
+def ready(self):
+    from . import signals
